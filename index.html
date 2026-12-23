@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23171a21'/%3E%3Cpath d='M42 90h96M62 64L36 90l26 26M118 64l26 26-26 26' fill='none' stroke='%2338bdf8' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Calculadora MTU — WireGuard</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #262b36;
+      --text: #e6e9ef;
+      --muted: #8b94a5;
+      --accent: #38bdf8;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.45);
+      --green-text: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+    .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .brand-title { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      cursor: pointer;
+    }
+    .check-row input { width: auto; accent-color: var(--accent); }
+
+    .result-box {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      margin: 1rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .mtu-val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+    }
+    .breakdown {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .cmd-block {
+      margin-top: 0.8rem;
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+    }
+    .cmd-row code {
+      flex: 1;
+      font-size: 0.82rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+    button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" aria-hidden="true">
+        <rect width="180" height="180" rx="36" fill="#0f1115" stroke="#262b36" stroke-width="6" />
+        <path d="M42 90h96M62 64L36 90l26 26M118 64l26 26-26 26" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="brand-title">Calculadora MTU — WireGuard</span>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="link">Tipo de enlace</label>
+        <select id="link" onchange="onLinkChange()">
+          <option value="1500">Ethernet / Fibra (1500)</option>
+          <option value="1492">PPPoE (1492)</option>
+          <option value="1420">Móvil / LTE (1420)</option>
+          <option value="1280">IPv6 mínimo (1280)</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+      <div>
+        <label for="base-mtu">MTU base</label>
+        <input type="number" id="base-mtu" value="1500" min="576" max="9000" oninput="calc()" />
+      </div>
+      <div>
+        <label for="outer-ip">Red externa (Endpoint)</label>
+        <select id="outer-ip" onchange="calc()">
+          <option value="80">Dual-Stack / IPv6 (-80 B)</option>
+          <option value="60">Solo IPv4 (-60 B)</option>
+        </select>
+      </div>
+      <div>
+        <label for="host">Host para ping</label>
+        <input type="text" id="host" value="1.1.1.1" oninput="calc()" />
+      </div>
+      <div class="full">
+        <label class="check-row">
+          <input type="checkbox" id="vlan" onchange="calc()" />
+          Usar etiqueta VLAN 802.1Q (-4 bytes)
+        </label>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div>
+        <label>MTU óptimo en WireGuard</label>
+        <div class="mtu-val" id="wg-mtu">1420</div>
+        <div class="breakdown" id="breakdown">—</div>
+      </div>
+      <span class="badge" id="wg-line">MTU = 1420</span>
+    </div>
+
+    <div class="cmd-block">
+      <label>Línea para [Interface] en WireGuard</label>
+      <div class="cmd-row">
+        <code id="cmd-wg">MTU = 1420</code>
+        <button onclick="copyEl('cmd-wg', this)">Copiar</button>
+      </div>
+    </div>
+
+    <div class="cmd-block">
+      <label>Test sin fragmentación — Windows (CMD / PowerShell)</label>
+      <div class="cmd-row">
+        <code id="cmd-win">ping -f -l 1392 1.1.1.1</code>
+        <button onclick="copyEl('cmd-win', this)">Copiar</button>
+      </div>
+    </div>
+
+    <div class="cmd-block">
+      <label>Test sin fragmentación — Linux (Debian)</label>
+      <div class="cmd-row">
+        <code id="cmd-linux">ping -M do -s 1392 -c 4 1.1.1.1</code>
+        <button onclick="copyEl('cmd-linux', this)">Copiar</button>
+      </div>
+    </div>
+
+    <div class="cmd-block">
+      <label>Test sin fragmentación — macOS</label>
+      <div class="cmd-row">
+        <code id="cmd-mac">ping -D -s 1392 -c 4 1.1.1.1</code>
+        <button onclick="copyEl('cmd-mac', this)">Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function onLinkChange() {
+      const sel = document.getElementById("link").value;
+      const input = document.getElementById("base-mtu");
+      if (sel !== "custom") input.value = sel;
+      calc();
+    }
+
+    function calc() {
+      const base = parseInt(document.getElementById("base-mtu").value, 10) || 1500;
+      const outer = parseInt(document.getElementById("outer-ip").value, 10);
+      const vlan = document.getElementById("vlan").checked ? 4 : 0;
+      const host = (document.getElementById("host").value || "1.1.1.1").trim();
+
+      const overhead = outer + vlan;
+      const wgMtu = Math.max(576, base - overhead);
+      const payload = wgMtu - 28; // 20B IPv4 + 8B ICMP
+
+      document.getElementById("wg-mtu").textContent = wgMtu;
+      document.getElementById("wg-line").textContent = `MTU = ${wgMtu}`;
+      document.getElementById("breakdown").textContent =
+        `${base} base − ${outer} WG/UDP/IP${vlan ? " − 4 VLAN" : ""} = ${wgMtu} (payload ICMP: ${payload} B)`;
+
+      document.getElementById("cmd-wg").textContent = `MTU = ${wgMtu}`;
+      document.getElementById("cmd-win").textContent = `ping -f -l ${payload} ${host}`;
+      document.getElementById("cmd-linux").textContent = `ping -M do -s ${payload} -c 4 ${host}`;
+      document.getElementById("cmd-mac").textContent = `ping -D -s ${payload} -c 4 ${host}`;
+    }
+
+    function copyEl(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = "Copiado";
+      setTimeout(() => (btn.textContent = prev), 1200);
+    }
+
+    calc();
+  </script>
+</body>
+</html>
